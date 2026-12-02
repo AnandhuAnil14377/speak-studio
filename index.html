@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Practise professional spoken English on realistic AI voice calls: interviews, client calls, meetings and small talk.">
+<meta name="theme-color" content="#0f1b24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Speak Studio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Speak Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: real people on real calls; the coach stays silent until you hang up
+   IDEA: a phone/video call app — contacts, ringing, live call, then a debrief
+   PICTURE: the call screen itself — big avatar that pulses when they talk
+   COLOUR and TYPE: studio ink + on-air coral + sky for scores; Sora + Inter
+   LAYOUT: contacts grid → full call panel → debrief report */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#0b1218);--ink:light-dark(#12202b,#e9eef2);--mut:light-dark(#5b6873,#9aa8b3);--card:light-dark(#fff,#121c24);--line:light-dark(#e3e0da,#22303b);--booth:#0f1b24;--bInk:#e9f1f6;--air:#ff4f40;--sky:light-dark(#2a78a8,#7cc4e4);--ok:light-dark(#17824f,#5fd39a);--bad:#e5483a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--line);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.air{background:var(--air);color:#fff;font:700 12px Sora;padding:4px 9px;border-radius:6px;letter-spacing:.04em}
+h1{font-size:clamp(26px,4vw,36px)}
+.mut{color:var(--mut);font-size:14px}
+.hide{display:none!important}
+/* home */
+.lead{font-size:17px;max-width:680px;margin:0 0 16px}
+.settings{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+.settings label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.settings input,.settings select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
+.tog{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.tog input{width:20px;height:20px;min-height:0;accent-color:var(--air)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;min-height:0;font-weight:400}
+.pc:hover{border-color:var(--sky)}
+.pc .top{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 17px Sora;color:#fff;flex:none}
+.pc b{font:600 17px Sora;display:block}
+.pc .kind{font-size:13px;font-weight:600;color:var(--air)}
+.pc p{margin:0;font-size:14px;color:var(--mut)}
+.callbtn{align-self:flex-start;background:var(--air);color:#fff;min-height:38px;font-size:14px;display:flex;gap:6px;align-items:center}
+.custom{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.custom input{flex:1 1 320px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
+.go{background:var(--air);color:#fff}
+.recent{margin-top:22px}
+.recent ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.recent li{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px solid var(--line);padding:6px 0}
+.recent li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+/* call */
+.call{background:var(--booth);color:var(--bInk);border-radius:26px;padding:clamp(18px,3vw,32px);display:grid;grid-template-rows:auto 1fr auto;min-height:620px;box-shadow:0 24px 60px -30px #000}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#9fb4c2}
+.timer{font-variant-numeric:tabular-nums}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px 0}
+.big{width:clamp(120px,22vw,168px);height:clamp(120px,22vw,168px);border-radius:50%;display:grid;place-items:center;font:700 clamp(38px,6vw,54px) Sora;color:#fff;position:relative}
+.big.talk::before,.big.talk::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid currentColor;opacity:.5;animation:ring 1.4s infinite}
+.big.talk::after{animation-delay:.7s}
+@keyframes ring{from{transform:scale(.92);opacity:.7}to{transform:scale(1.35);opacity:0}}
+.cname{font:600 clamp(22px,3vw,30px) Sora}
+.crole{color:#9fb4c2;font-size:15px}
+.status{font-size:16px;color:#cfe3ef;min-height:24px}
+.status.you{color:#ffb0a8;font-weight:600}
+.cap{max-width:680px;min-height:56px;font-size:clamp(17px,2.2vw,20px);line-height:1.45}
+.cap .them{color:#fff}
+.mine{color:#9fd8f2;font-style:italic;font-size:16px;max-width:680px;min-height:24px}
+.tipc{background:#1f3341;border-radius:12px;padding:8px 12px;font-size:14px;color:#ffd9d4;max-width:620px}
+.controls{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}
+.cbtn{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:#22343f;color:#fff}
+.cbtn svg{width:26px;height:26px}
+.mic{width:92px;height:92px;background:var(--air);position:relative}
+.mic svg{width:36px;height:36px}
+.mic.on{box-shadow:0 0 0 6px #ff4f4055,0 0 30px var(--air)}
+.end{background:#d6362a}
+.end svg{transform:rotate(135deg)}
+.clabel{font-size:12px;color:#9fb4c2;text-align:center;margin-top:4px}
+.cwrap{display:flex;flex-direction:column;align-items:center}
+.type{display:flex;gap:8px;margin-top:16px;max-width:680px;margin-inline:auto;width:100%}
+.type textarea{flex:1;min-height:44px;border-radius:12px;border:1px solid #2c4150;background:#14222c;color:var(--bInk);padding:10px 12px;font-size:16px;resize:none}
+.type button{background:#2a3d4b;color:#fff}
+.err{color:#ff8f86;font-size:14px;text-align:center;min-height:20px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.big.talk::before,.big.talk::after{animation:none}}
+/* debrief */
+.deb{display:grid;gap:18px}
+.dhead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px}
+.card h2{font-size:20px}.card h3{font-size:14px;color:var(--mut);font-family:Inter;font-weight:600;margin-bottom:4px}
+.level{font:700 clamp(40px,6vw,56px) Sora;color:var(--air);line-height:1}
+.meter{display:grid;grid-template-columns:100px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.quote{border-left:4px solid var(--air);padding:4px 0 4px 12px;font-size:17px}
+.list{margin:0;padding-left:18px;display:grid;gap:6px}
+.fix{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fix s{color:var(--bad)}.fix strong{color:var(--ok)}.fix em{display:block;color:var(--mut);font-style:normal;font-size:14px}
+.turn{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:15px}
+.turn .q{color:var(--mut)}
+.turn .pro{border-left:3px solid var(--sky);padding-left:10px}
+.chip{display:inline-block;background:var(--line);border-radius:999px;padding:2px 10px;font-size:13px;margin-right:6px;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{min-height:36px;padding:0 12px;font-size:14px}
+.pre{white-space:pre-wrap}
+/* drill */
+.target{font:600 clamp(20px,3vw,28px)/1.4 Sora;max-width:760px}
+.target .ok{color:#5fd39a}.target .miss{background:#b5372d;color:#fff;border-radius:6px;padding:0 3px}
+@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}.call{min-height:560px}}
+@media(max-width:600px){.controls{gap:14px}.cbtn{width:56px;height:56px}.mic{width:80px;height:80px}.meter{grid-template-columns:86px minmax(0,1fr) 30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="air">LIVE</span><h1>Speak Studio</h1></div>
+  <div class="mut" id="today"></div>
+</header>
+
+<!-- HOME -->
+<section id="home">
+  <div class="settings" id="keyBox">
+    <div style="flex:1 1 100%"><h2 style="font-size:19px">Connect your free AI key</h2><p class="mut" style="margin:4px 0 0">The people on these calls run on Google Gemini's free tier. Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (sign in, then "Create API key") and paste it here. It's saved only in this browser on this device.</p></div>
+    <label style="flex:1 1 280px">Gemini API key<input id="apikey" type="password" placeholder="AIza…" autocomplete="off"></label>
+    <label>Model<select id="model"><option>gemini-3.6-flash</option><option>gemini-3.8-flash</option><option>gemini-3.5-flash-lite</option><option>gemini-2.5-flash</option></select></label>
+    <label>Speech recognition<select id="lang"><option value="en-IN">English (India): forgiving</option><option value="en-US">English (US): stricter</option><option value="en-GB">English (UK): stricter</option></select></label>
+    <button class="go" id="keySave">Save &amp; test</button>
+    <span class="mut" id="keyMsg" style="flex:1 1 100%"></span>
+  </div>
+  <p class="lead">Pick someone to call. They'll talk to you like a real person: they react, ask follow-ups and push back. No corrections during the call. When you hang up, you get your feedback.</p>
+  <div class="settings">
+    <label>Your name<input id="uname" placeholder="So they can address you" autocomplete="given-name"></label>
+    <label>Role you're applying for<input id="urole" value="Junior Software Developer"></label>
+    <label>Difficulty<select id="diff"><option value="friendly">Friendly: patient, slower</option><option value="realistic" selected>Realistic: like a normal call</option><option value="tough">Tough: busy, pushes back, faster</option></select></label>
+    <label class="tog"><input type="checkbox" id="caps">Show captions</label>
+    <label class="tog"><input type="checkbox" id="tips">Live tips during call</label>
+    <label class="tog"><input type="checkbox" id="auto" checked>Auto end of my turn</label>
+  </div>
+  <div class="people" id="people"></div>
+  <div class="custom">
+    <input id="customTxt" placeholder="Or describe anyone: e.g. 'a bank manager, I'm asking about a business loan'">
+    <button class="go" id="customGo">Call</button>
+  </div>
+  <div class="recent" id="recent"></div>
+</section>
+
+<!-- CALL -->
+<section id="callView" class="hide">
+  <div class="call">
+    <div class="cbar"><span id="cKind"></span><span class="timer" id="timer">00:00</span></div>
+    <div class="stage">
+      <div class="big" id="bigAv"></div>
+      <div class="cname" id="cName"></div>
+      <div class="crole" id="cRole"></div>
+      <div class="status" id="status">Ringing…</div>
+      <div class="cap" id="cap" aria-live="polite"></div>
+      <div class="mine" id="mine"></div>
+      <div class="tipc hide" id="tipc"></div>
+    </div>
+    <div>
+      <div class="controls">
+        <div class="cwrap"><button class="cbtn" id="repeat" aria-label="Ask them to repeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><div class="clabel">Repeat</div></div>
+        <div class="cwrap"><button class="cbtn mic" id="mic" aria-label="Talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><div class="clabel">Tap or Space to talk</div></div>
+        <div class="cwrap"><button class="cbtn" id="capBtn" aria-label="Toggle captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></button><div class="clabel">Captions</div></div>
+        <div class="cwrap"><button class="cbtn end" id="endBtn" aria-label="End call"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><div class="clabel">End call</div></div>
+      </div>
+      <form class="type" id="typeForm"><textarea id="typed" rows="1" placeholder="No mic? Type what you'd say"></textarea><button type="submit">Send</button></form>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEBRIEF -->
+<section id="debView" class="hide"></section>
+
+<!-- DRILL -->
+<section id="drillView" class="hide">
+  <div class="call" style="min-height:460px">
+    <div class="cbar"><span>Warm-up · Pronunciation</span><span id="drillN"></span></div>
+    <div class="stage">
+      <div class="status">Read this aloud clearly, at a natural pace:</div>
+      <p class="target" id="target"></p>
+      <div class="mine" id="dHeard"></div>
+      <div class="cap" id="dTips" style="font-size:16px;text-align:left"></div>
+    </div>
+    <div class="controls">
+      <div class="cwrap"><button class="cbtn" id="dListen" aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button><div class="clabel">Listen</div></div>
+      <div class="cwrap"><button class="cbtn mic" id="dMic" aria-label="Read aloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><div class="clabel">Read aloud</div></div>
+      <div class="cwrap"><button class="cbtn" id="dNext" aria-label="Next sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button><div class="clabel">Next</div></div>
+      <div class="cwrap"><button class="cbtn end" id="dExit" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="clabel">Done</div></div>
+    </div>
+    <div class="err" id="dErr"></div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[
+ {id:'hr',name:'Priya Nair',ini:'PN',col:'#c2557a',g:'f',acc:'en-IN',kind:'Job interview · HR round',role:'HR Manager, Zentrix Software',desc:'Warm, but she probes vague answers and asks for real examples.',
+  sys:r=>`You are Priya Nair, 34, HR Manager at Zentrix Software, a mid-size product company in Bengaluru. You're doing a first-round HR interview call for the ${r} role. Personality: warm, organised, listens closely, gently probes vague answers for real examples. Over the call cover: background, why this role and company, a strength with an example, a weakness, a time they handled pressure or conflict, career goals, notice period, and whether they have questions for you.`,
+  greet:(n)=>`Hi${n?' '+n:''}! Can you hear me okay? Great. I'm Priya, I look after hiring here at Zentrix. Thanks for making time today. So, to start, could you tell me a bit about yourself?`},
+ {id:'tech',name:'Arjun Mehta',ini:'AM',col:'#3a7d6b',g:'m',acc:'en-IN',kind:'Job interview · Technical round',role:'Senior Engineer, Zentrix Software',desc:'Calm and precise. Wants clear explanations, not buzzwords.',
+  sys:r=>`You are Arjun Mehta, 38, Senior Software Engineer at Zentrix Software, taking the technical interview for the ${r} role. Personality: calm, friendly, precise; values clear explanations over buzzwords. Ask them to walk you through a project, their exact role, technical choices and trade-offs, a hard bug, and to explain one concept (REST APIs, database indexing, or designing a simple feature) in simple words. Ask "why" follow-ups.`,
+  greet:(n)=>`Hey${n?' '+n:''}, I'm Arjun, I lead one of the backend teams here. This round is mostly a conversation about what you've built, nothing scary. So, pick a project you're proud of and walk me through it.`},
+ {id:'client',name:'Mike Carter',ini:'MC',col:'#2f6fa3',g:'m',acc:'en-US',kind:'Client call · Pitch your plan',role:'Marketing Director, Brightcart (USA)',desc:'Busy, talks fast, cares about numbers and ROI.',
+  sys:()=>`You are Mike Carter, 45, Marketing Director at Brightcart, a US e-commerce startup selling home goods. You hired the learner's agency to grow online sales. Personality: direct, busy, talks fast, cares about numbers and ROI, a bit sceptical after a bad experience with a previous agency. On this call they must pitch their digital marketing plan for next quarter. Ask about expected results, budget, timelines, how success is measured and why it'll work better than last time. Push back on vague claims.`,
+  greet:(n)=>`Hey${n?' '+n:''}, Mike here. Sorry, I've only got about fifteen minutes, back-to-back day. So, what've you got for us for next quarter?`},
+ {id:'lead',name:'Neha Shah',ini:'NS',col:'#8a5cc2',g:'f',acc:'en-IN',kind:'Meeting · Weekly 1:1 with your lead',role:'Team Lead (your manager)',desc:'Supportive but direct. Expects ownership of missed deadlines.',
+  sys:()=>`You are Neha Shah, 36, the learner's team lead. This is your weekly one-on-one call. Personality: supportive but direct, expects ownership. Ask what they finished this week, what's blocked and their plan for next week. At some point bring up that one task last week slipped past its deadline and ask what happened and how they'll prevent it. Ask if they need anything from you.`,
+  greet:(n)=>`Hi${n?' '+n:''}, how's it going? Okay, let's do our weekly catch-up. What did you get done this week?`},
+ {id:'angry',name:'Daniel Brooks',ini:'DB',col:'#b4492f',g:'m',acc:'en-GB',kind:'Difficult call · Unhappy client',role:'Founder, FitNest (UK)',desc:'Frustrated about a late campaign. Calm him down with a plan.',
+  sys:()=>`You are Daniel Brooks, 41, founder of FitNest, a UK fitness app, and a client. The Instagram ad campaign the learner's team promised for Monday is three days late, and you'd already told investors. Personality: frustrated, polite but sharp, cuts off excuses. You only calm down if they take responsibility, apologise properly, explain clearly and offer a concrete recovery plan with dates. If they handle it well, end on a cautiously positive note.`,
+  greet:()=>`Hi. Look, I'll be honest, I'm pretty frustrated right now. The campaign was supposed to go live on Monday, it's Thursday, and nobody's told me anything. What's going on?`},
+ {id:'rec',name:'Sara Thomas',ini:'ST',col:'#c48a1d',g:'f',acc:'en-IN',kind:'Phone call · Recruiter screening',role:'Talent Partner, TalentBridge',desc:'Calls out of the blue. Quick, upbeat, asks about salary and notice period.',
+  sys:r=>`You are Sara Thomas, 29, a recruiter at TalentBridge, calling the learner unexpectedly about a ${r} opening at a fintech client in Pune. Personality: upbeat, quick, a bit salesy. Check their current role, experience, key skills, why they'd consider a move, expected salary, notice period and interview availability. If asked: hybrid, 3 days in office, growing team of 12.`,
+  greet:(n,r)=>`Hi, am I speaking with${n?' '+n:' the right person'}? Hi! This is Sara from TalentBridge. Have you got two minutes? I came across your profile and I've got a ${r} opening I think you'd be great for.`},
+ {id:'col',name:'Kabir Joshi',ini:'KJ',col:'#2c8a96',g:'m',acc:'en-IN',kind:'Small talk · Coffee break',role:'Colleague, Design team',desc:'Chatty and funny. Cricket, movies, food, weekend plans.',
+  sys:()=>`You are Kabir Joshi, 27, a friendly colleague from the design team, chatting at the office coffee machine. Personality: chatty, funny, curious; into cricket, movies, food and travel. Make casual small talk, share your own little stories, ask about their weekend, hobbies, hometown and plans. Keep it light, like real office small talk.`,
+  greet:(n)=>`Oh hey${n?' '+n:''}! Finally, a coffee break. This week's been crazy. How was your weekend, did you do anything fun?`},
+ {id:'net',name:'Emma Wilson',ini:'EW',col:'#4f6fd1',g:'f',acc:'en-GB',kind:'Networking · Tech meetup',role:'Product Manager from London',desc:"A stranger at a meetup. Introduce yourself and make a connection.",
+  sys:()=>`You are Emma Wilson, 32, a Product Manager from London at an AI and growth tech meetup in India, meeting the learner for the first time near the snacks table. Personality: curious, friendly, professional. Exchange introductions, ask what they do and what they're building, share a bit about your work on growth analytics, find common ground, and if it goes well suggest connecting on LinkedIn.`,
+  greet:()=>`Hi! I don't think we've met, I'm Emma. Are you enjoying the talks so far?`}
+];
+const DIFF={friendly:{t:'Be patient and encouraging; speak simply; give them time; rarely challenge.',rate:.92},realistic:{t:'Behave like a normal professional on a real call.',rate:1},tough:{t:'Be busy and demanding: push back on vague or long answers, ask sharp follow-ups, sometimes cut in with "Sorry, but what does that mean in numbers?" Expect concise answers.',rate:1.1}};
+const SENT=["I'd like to walk you through our quarterly growth results.","We've developed a very effective workflow for our clients.","Thank you for your time; I'll follow up with the details by Thursday.","Could you clarify the timeline for the next deliverable?","I appreciate the feedback, and I'll work on it this week.","The development environment is ready for the virtual demo.","Whether the weather is warm or wet, we will still visit the venue.","Our advertising budget was utilized efficiently this month.","I'm comfortable working with cross-functional teams.","I thoroughly enjoyed developing this software project.","We should prioritize the most valuable features first.","Three thousand people visited the website on Thursday."];
+const FILL=["um","uh","umm","uhh","like","basically","actually","you know","i mean","kind of","sort of"];
+
+let dict=null,tts=null,sample=null;
+let cur=null,roleTxt='',diff='realistic',hist=[],fbs=[],turnData=[],state='idle',t0=0,timerI=null,lastLine='',callOn=false;
+let listening=false,buf='',speakStart=0,lastAct=0,heard=false,onDone=null,drillIdx=0;
+
+/* storage: one viewer's convenience only */
+const KEY='speakstudio-v2';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{days:{},calls:[]}}catch(e){return{days:{},calls:[]}}};
+const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const dkey=()=>new Date().toISOString().slice(0,10);
+function showToday(){
+  const d=load();let s=0,dt=new Date();while(d.days[dt.toISOString().slice(0,10)]){s++;dt.setDate(dt.getDate()-1)}
+  const t=d.days[dkey()]||0;$('today').textContent=`Today: ${t} min on calls · streak ${s} day${s==1?'':'s'} · aim for 15 min a day`;
+  const c=(d.calls||[]).slice(-6).reverse();
+  $('recent').innerHTML=c.length?`<h2 style="font-size:20px">Recent calls</h2><ul>${c.map(x=>`<li><span>${esc(x.who)} · ${esc(x.kind)}</span><span>${esc(x.date)} · ${esc(x.min)} min · ${x.score?esc(x.score)+'/10':'–'}</span></li>`).join('')}</ul>`:'';
+}
+['uname','urole','diff'].forEach(k=>{try{const v=localStorage.getItem('ss-'+k);if(v)$(k).value=v}catch(e){}$(k).onchange=()=>{try{localStorage.setItem('ss-'+k,$(k).value)}catch(e){}}});
+
+/* home */
+$('people').innerHTML=P.map((p,i)=>`<div class="pc"><div class="top"><div class="av" style="background:${p.col}">${p.ini}</div><div><b>${esc(p.name)}</b><span class="mut">${esc(p.role)}</span></div></div><span class="kind">${esc(p.kind)}</span><p>${esc(p.desc)}</p><button class="callbtn" data-i="${i}">Call ${esc(p.name.split(' ')[0])}</button></div>`).join('')+
+ `<div class="pc"><div class="top"><div class="av" style="background:#5b6873">Aa</div><div><b>Pronunciation warm-up</b><span class="mut">2 minutes, before a call</span></div></div><span class="kind">Drill · Clear speech</span><p>Read work sentences aloud. Unclear words light up with tips.</p><button class="callbtn" id="drillGo">Start warm-up</button></div>`;
+document.querySelectorAll('.callbtn[data-i]').forEach(b=>b.onclick=()=>startCall(P[+b.dataset.i]));
+$('customGo').onclick=()=>{const t=$('customTxt').value.trim();if(!t){$('customTxt').focus();return}
+  startCall({id:'custom',name:'Your contact',ini:'?',col:'#5b6873',g:'m',acc:'en-US',kind:'Custom call',role:t,custom:t,sys:()=>`Play the other person in this situation described by the learner: "${t}". Invent a realistic name, age, job and personality for yourself and stay consistent with them all call.`,greet:null})};
+$('drillGo').onclick=openDrill;
+
+function show(v){['home','callView','debView','drillView'].forEach(x=>$(x).classList.toggle('hide',x!==v));window.scrollTo(0,0)}
+function speak(text,rate){
+  if(!tts||!text)return Promise.resolve();
+  return tts.speak(text,{who:cur,rate:rate||DIFF[diff].rate}).catch(()=>{});
+}
+function setStatus(s,txt){state=s;const el=$('status');el.textContent=txt;el.classList.toggle('you',s==='your');$('bigAv').classList.toggle('talk',s==='them');$('mic').classList.toggle('on',s==='listen')}
+function showCap(t){const on=$('caps').checked||!tts;$('cap').innerHTML=on&&t?`<span class="them">${esc(t)}</span>`:(t&&!on?'<span class="mut" style="color:#7d93a2">Captions off. Listen carefully, or tap Repeat.</span>':'')}
+
+/* call flow */
+async function startCall(p){
+  cur=p;roleTxt=$('urole').value.trim()||'Junior Software Developer';diff=$('diff').value;
+  hist=[];fbs=[];turnData=[];lastLine='';callOn=true;$('err').textContent='';$('mine').textContent='';$('cap').innerHTML='';$('tipc').classList.add('hide');
+  $('bigAv').textContent=p.ini;$('bigAv').style.background=p.col;$('bigAv').style.color=p.col;$('bigAv').style.webkitTextFillColor='#fff';
+  $('cName').textContent=p.name;$('cRole').textContent=p.custom?'':p.role;$('cKind').textContent=p.kind;
+  show('callView');setStatus('ring','Ringing…');$('timer').textContent='00:00';
+  if(!hasKey()){show('home');$('keyMsg').textContent='Add your Gemini API key first.';$('apikey').focus();return}
+  await new Promise(r=>setTimeout(r,1300));if(!callOn)return;
+  t0=Date.now();clearInterval(timerI);timerI=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('timer').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+  let g=p.greet?p.greet($('uname').value.trim(),roleTxt):null;
+  if(!g){setStatus('think','Connecting…');try{g=(await sample(personaPrompt()+'\nThe call has just connected. Say your natural opening line.',{modelTier:'quick',cache:false})).text.trim()}catch(e){return errMsg(e)}}
+  if(p.custom){const m=g.match(/I'm ([A-Z][a-z]+)/);if(m){cur.name=m[1];$('cName').textContent=m[1];$('bigAv').textContent=m[1][0]}}
+  themSay(g);
+}
+function personaPrompt(){
+  const n=$('uname').value.trim();
+  return `${cur.sys(roleTxt)}
+You are on a LIVE VOICE CALL with ${n||'the other person'}. ${DIFF[diff].t}
+How to talk: exactly like a real person on a phone call. Short turns: 1-3 sentences, usually under 40 words. Use contractions and natural reactions ("Oh, nice.", "Hmm, okay.", "Right, got it."), with the occasional light filler. Ask ONE question at a time and follow up on specific things they said. If what they said is unclear, broken or too vague, react like a real person: ask them to clarify or give an example. Stay consistent with everything said earlier. Never mention being an AI, a coach or English practice, and never correct their English. After about 10-14 exchanges, or if they say goodbye, wrap up naturally and say goodbye, then add the token [END].
+Output ONLY the words you say out loud: no name label, no quotes, no stage directions.`;
+}
+async function themSay(text){
+  const end=/\[END\]/.test(text);text=text.replace(/\[END\]/g,'').replace(/^["']|["']$/g,'').trim();
+  hist.push({who:'them',text});lastLine=text;showCap(text);$('mine').textContent='';
+  setStatus('them',`${cur.name.split(' ')[0]} is speaking…`);
+  await speak(text);if(!callOn)return;
+  if(end){setStatus('done','Call ended');setTimeout(()=>callOn&&endCall(),900);return}
+  if(listening)return;
+  setStatus('your','Your turn. Tap the mic or press Space.');
+}
+async function youSaid(text,ms){
+  text=text.trim();if(!text||!callOn)return;
+  hist.push({who:'you',text});$('mine').textContent='You: '+text;
+  const st=stats(text,ms),idx=turnData.length;turnData.push({q:lastLine,text,st,fb:null});
+  fbs.push(getFeedback(idx));
+  setStatus('think',`${cur.name.split(' ')[0]} is thinking…`);
+  const convo=hist.map(h=>(h.who==='them'?'YOU':'THEM')+': '+h.text).join('\n');
+  try{
+    const r=await sample(personaPrompt()+`\n\nCALL SO FAR (YOU = you, THEM = the person you're talking to; their words come from speech-to-text, so ignore missing punctuation):\n${convo}\n\nSay your next line.`,{modelTier:'quick',cache:false});
+    if(!callOn)return;themSay(r.text);
+  }catch(e){errMsg(e);setStatus('your','Your turn. Tap the mic or press Space.')}
+}
+function stats(text,ms){
+  const w=text.trim().split(/\s+/).filter(Boolean).length,low=' '+text.toLowerCase().replace(/[^a-z' ]/g,' ')+' ';
+  let f=0;FILL.forEach(x=>{const m=low.match(new RegExp(' '+x+' ','g'));if(m)f+=m.length});
+  return{words:w,fillers:f,wpm:ms>3000?Math.round(w/(ms/60000)):null};
+}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+async function askJSON(prompt){
+  try{return await sample.json(prompt,{modelTier:'default'})}
+  catch(e){if(e&&['not_granted','rate_limited','bad_key','net'].includes(e.code))throw e;return parseJSON((await sample(prompt,{modelTier:'default'})).text)}
+}
+async function getFeedback(i){
+  const t=turnData[i];
+  try{
+    const r=await askJSON(`You are a professional English speaking coach for an Indian professional who wants confident, professional spoken English. Context: ${cur.kind} with ${cur.role}.
+They were asked: "${t.q}"
+They answered (speech-to-text; ignore punctuation and capitals, but words that look wrongly recognised may mean unclear pronunciation): "${t.text}"
+Stats: ${t.st.words} words${t.st.wpm?', '+t.st.wpm+' wpm':''}, ${t.st.fillers} fillers.
+Return ONLY JSON: {"corrected":"their answer with grammar fixed, same meaning","mistakes":[{"said":"exact words","better":"fix","why":"very short reason"}],"professional":"how a confident, articulate professional would answer (concise, natural spoken English)","pronunciation":["max 2 tips for words that look misheard, with a simple respelling and STRESSED syllable in caps"],"scores":{"grammar":1-10,"vocabulary":1-10,"fluency":1-10,"professional":1-10},"tip":"one short tip"}
+Max 4 mistakes, most important first. Watch for Indian-English habits ("revert back", "do the needful", "I am having experience", "discuss about", missing articles, tense errors). A very short or vague answer gets lower fluency and professional scores.`);
+    t.fb=r;
+    if($('tips').checked&&callOn&&r.tip){$('tipc').textContent='Tip: '+r.tip;$('tipc').classList.remove('hide')}
+  }catch(e){}
+}
+function errMsg(e){$('err').textContent=e&&e.code==='rate_limited'?'Too many requests right now. Wait a minute, then continue.':e&&e.code==='bad_key'?'Your Gemini key or model was refused. Check them in settings on the home screen.':e&&e.code==='not_granted'?'Permission was declined. Reload the page and allow it to continue.':'The line dropped for a moment. Try saying that again.'}
+
+/* mic + space */
+function startListen(done){
+  if(!dict){$('err').textContent='This browser has no speech recognition. Use Chrome, Edge or Safari, or your keyboard\'s mic button in the box below.';return false}
+  tts&&tts.stop();buf='';heard=false;speakStart=Date.now();lastAct=Date.now();listening=true;onDone=done;
+  dict.start().catch(e=>{listening=false;setMicUI(false);$('err').textContent=e&&e.code==='not_granted'?'Microphone access was declined. You can type instead.':'Could not start the mic. Tap to try again.'});
+  setMicUI(true);return true;
+}
+function setMicUI(on){$('mic').classList.toggle('on',on);$('dMic').classList.toggle('on',on);if(on&&!$('callView').classList.contains('hide'))setStatus('listen','Listening… (stop talking to finish)')}
+function stopListen(){if(!listening)return;dict.stop().catch(()=>{}).then(finish)}
+function finish(){if(!listening)return;listening=false;setMicUI(false);const t=buf.trim(),ms=Date.now()-speakStart,cb=onDone;buf='';
+  if(t)cb&&cb(t,ms);else if(!$('callView').classList.contains('hide')){setStatus('your',"Didn't catch that. Tap the mic and try again.")}}
+setInterval(()=>{if(listening&&$('auto').checked&&heard&&Date.now()-lastAct>2400)stopListen()},300);
+$('mic').onclick=()=>{if(listening)return stopListen();if(state==='your'||state==='them'){startListen(youSaid)}};
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.repeat||/TEXTAREA|INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
+  if(!$('callView').classList.contains('hide')){e.preventDefault();if(listening)stopListen();else if(state==='your'||state==='them')startListen(youSaid)}
+  else if(!$('drillView').classList.contains('hide')){e.preventDefault();listening?stopListen():startListen(drillSaid)}
+});
+$('typeForm').onsubmit=e=>{e.preventDefault();const v=$('typed').value;$('typed').value='';if(state==='your'||state==='them'){tts&&tts.stop();youSaid(v,0)}};
+$('typed').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('typeForm').requestSubmit()}};
+$('repeat').onclick=()=>{if(lastLine&&!listening){setStatus('them',`${cur.name.split(' ')[0]} is repeating…`);speak(lastLine,DIFF[diff].rate*.9).then(()=>callOn&&!listening&&setStatus('your','Your turn. Tap the mic or press Space.'))}};
+$('capBtn').onclick=()=>{$('caps').checked=!$('caps').checked;showCap(lastLine)};
+$('endBtn').onclick=endCall;
+
+/* debrief */
+async function endCall(){
+  if(!callOn)return;callOn=false;clearInterval(timerI);tts&&tts.stop();if(listening){listening=false;dict&&dict.stop().catch(()=>{});setMicUI(false)}
+  const secs=t0?Math.round((Date.now()-t0)/1000):0,mins=Math.max(1,Math.round(secs/60));
+  show('debView');
+  const v=$('debView');
+  if(!turnData.length){v.innerHTML=`<div class="card"><h2>Call ended</h2><p>You didn't say anything this time, so there's nothing to review yet.</p><div class="row"><button class="go" id="again">Call again</button><button id="back">Choose someone else</button></div></div>`;wireDeb();return}
+  v.innerHTML=`<div class="card"><h2>Call with ${esc(cur.name)} ended · ${String(secs/60|0)}:${String(secs%60).padStart(2,'0')}</h2><p class="mut">Putting together your feedback…</p></div>`;
+  await Promise.allSettled(fbs);
+  const K=['grammar','vocabulary','fluency','professional'],got=turnData.filter(t=>t.fb&&t.fb.scores);
+  const avg={};K.forEach(k=>avg[k]=got.length?got.reduce((a,t)=>a+(+t.fb.scores[k]||0),0)/got.length:0);
+  const overall=got.length?(K.reduce((a,k)=>a+avg[k],0)/4).toFixed(1):null;
+  const w=turnData.filter(t=>t.st.wpm),wpm=w.length?Math.round(w.reduce((a,t)=>a+t.st.wpm,0)/w.length):null,fill=turnData.reduce((a,t)=>a+t.st.fillers,0);
+  const d=load();d.days[dkey()]=(d.days[dkey()]||0)+mins;d.calls=(d.calls||[]).concat({who:cur.name,kind:cur.kind,date:dkey(),min:mins,score:overall}).slice(-40);save(d);showToday();
+  let rep=null;
+  try{
+    const convo=hist.map(h=>(h.who==='them'?cur.name:'Learner')+': '+h.text).join('\n');
+    const fbsum=got.map((t,i)=>`${i+1}. ${(t.fb.mistakes||[]).map(m=>m.said+' -> '+m.better).join('; ')}`).join('\n');
+    rep=await askJSON(`You are a professional English speaking coach. Review this call. The learner is an Indian professional aiming for professional-level spoken English. Scenario: ${cur.kind} with ${cur.name} (${cur.role}).
+TRANSCRIPT (learner's words are speech-to-text):\n${convo}\nMISTAKES NOTED PER ANSWER:\n${fbsum}\nStats: avg ${wpm||'n/a'} wpm, ${fill} filler words.
+Return ONLY JSON: {"level":"CEFR estimate like B1+, B2","level_why":"one line","impression":"1-2 sentences in ${cur.name}'s own voice: what they honestly thought of the learner after this call","went_well":["2-3 specific things"],"improve":[{"issue":"recurring problem","wrong":"example from the call","right":"better version"}],"phrases":["5 natural professional phrases that would have helped in THIS call"],"next":"what to practise on the next call, one or two sentences"}
+Max 3 improve items. Be honest, specific and encouraging.`);
+  }catch(e){}
+  const meters=K.map(k=>`<div class="meter"><span>${k[0].toUpperCase()+k.slice(1)}</span><div class="bar"><i style="width:${avg[k]*10}%"></i></div><b>${got.length?avg[k].toFixed(1):'–'}</b></div>`).join('');
+  const turnsH=turnData.map((t,i)=>{const f=t.fb;return`<div class="turn"><div class="q">${esc(cur.name.split(' ')[0])}: ${esc(t.q)}</div><div><b>You:</b> ${esc(t.text)}</div>
+   <div>${t.st.wpm?`<span class="chip">${t.st.wpm} wpm</span>`:''}<span class="chip">${t.st.fillers} fillers</span>${f&&f.scores?`<span class="chip">${((+f.scores.grammar+ +f.scores.vocabulary+ +f.scores.fluency+ +f.scores.professional)/4).toFixed(1)}/10</span>`:''}</div>
+   ${f?`${(f.mistakes||[]).length?`<ul class="fix">${f.mistakes.map(m=>`<li><s>${esc(m.said)}</s> → <strong>${esc(m.better)}</strong><em>${esc(m.why)}</em></li>`).join('')}</ul>`:''}
+   <div class="pro"><b>Say it like a pro:</b> ${esc(f.professional)}</div><div class="row"><button class="small" data-say="${i}">Hear it</button></div>
+   ${(f.pronunciation||[]).filter(Boolean).length?`<div class="mut">Pronunciation: ${f.pronunciation.map(esc).join(' · ')}</div>`:''}`:'<div class="mut">Feedback for this answer isn\'t available.</div>'}</div>`}).join('');
+  v.innerHTML=`<div class="deb">
+  <div class="dhead"><div><h2 style="font-size:clamp(24px,3.4vw,34px)">Your call with ${esc(cur.name)}</h2><div class="mut">${esc(cur.kind)} · ${String(secs/60|0)} min ${secs%60} s · ${turnData.length} answers</div></div>
+   <div class="row"><button class="go" id="again">Call ${esc(cur.name.split(' ')[0])} again</button><button id="back">Choose someone else</button></div></div>
+  <div class="dgrid">
+   <div class="card">
+    ${rep?`<div><h3>Estimated level</h3><div class="level">${esc(rep.level)}</div><div class="mut">${esc(rep.level_why)}</div></div>`:''}
+    <div><h3>Overall ${overall?esc(overall)+'/10':''}</h3><div style="display:grid;gap:8px">${meters}</div></div>
+    <div class="row">${wpm?`<span class="chip">${wpm} words/min${wpm<100?' · a bit slow':wpm>170?' · slow down':' · good pace'}</span>`:''}<span class="chip">${fill} filler words</span></div>
+    ${rep?`<div><h3>What ${esc(cur.name.split(' ')[0])} thought</h3><div class="quote">${esc(rep.impression)}</div></div>
+    <div><h3>What went well</h3><ul class="list">${(rep.went_well||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div><h3>Fix these first</h3><ul class="fix">${(rep.improve||[]).map(x=>`<li><b>${esc(x.issue)}</b><em><s>${esc(x.wrong)}</s> → <strong>${esc(x.right)}</strong></em></li>`).join('')}</ul></div>
+    <div><h3>Phrases to steal for next time</h3><ul class="list">${(rep.phrases||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div><h3>Next call</h3><div>${esc(rep.next)}</div></div>`:'<p class="mut">The summary could not be generated this time, but your answer-by-answer feedback is on the right.</p>'}
+   </div>
+   <div class="card"><h2>Answer by answer</h2>${turnsH}</div>
+  </div></div>`;
+  v.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const f=turnData[+b.dataset.say].fb;f&&speak(f.professional,1)});
+  wireDeb();
+}
+function wireDeb(){$('again').onclick=()=>startCall(cur);$('back').onclick=()=>{show('home');showToday()}}
+
+/* pronunciation drill */
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function openDrill(){cur={g:'f',acc:'en-US'};diff='realistic';drillIdx=Math.floor(Math.random()*SENT.length);show('drillView');drawS()}
+function drawS(ok){$('drillN').textContent='Sentence '+(drillIdx+1)+' of '+SENT.length;$('target').innerHTML=SENT[drillIdx].split(' ').map((w,i)=>`<span class="${ok?(ok[i]?'ok':'miss'):''}">${esc(w)}</span>`).join(' ');if(!ok){$('dHeard').textContent='';$('dTips').innerHTML=''}}
+function lcs(t,s){const a=norm(t),b=norm(s),m=a.length,n=b.length,L=[...Array(m+1)].map(()=>Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ok=Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){ok[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}return ok}
+async function drillSaid(text){
+  const tg=SENT[drillIdx],ok=lcs(tg,text);drawS(ok);const acc=Math.round(100*ok.filter(Boolean).length/ok.length);
+  $('dHeard').textContent=`Heard: "${text}" · ${acc}% clear`;
+  const missed=tg.split(' ').filter((w,i)=>!ok[i]).map(w=>w.replace(/[^A-Za-z']/g,''));
+  if(!missed.length){$('dTips').innerHTML='<span class="them">Every word came through clearly. Try the next one.</span>';return}
+  if(!hasKey())return;$('dTips').textContent='Getting tips…';
+  try{const r=await askJSON(`Pronunciation coach for an Indian English speaker aiming for clear, neutral professional English. Target: "${tg}". Speech-to-text heard: "${text}". Unrecognised words: ${missed.join(', ')}. Return ONLY JSON: {"tips":[{"word":"","say_it":"simple respelling, STRESSED syllable in caps","tip":"one short mouth/sound tip (v vs w, th, vowel length, stress)"}]} Max 4.`);
+    $('dTips').innerHTML=(r.tips||[]).map(t=>`<div style="margin-bottom:8px"><b style="color:#fff">${esc(t.word)}</b> · say it: ${esc(t.say_it)}<br><span style="color:#9fb4c2">${esc(t.tip)}</span></div>`).join('');
+  }catch(e){$('dErr').textContent='Could not get tips right now.'}
+}
+$('dMic').onclick=()=>listening?stopListen():startListen(drillSaid);
+$('dListen').onclick=()=>speak(SENT[drillIdx],.9);
+$('dNext').onclick=()=>{drillIdx=(drillIdx+1)%SENT.length;drawS()};
+$('dExit').onclick=()=>{if(listening){listening=false;dict&&dict.stop().catch(()=>{});setMicUI(false)}tts&&tts.stop();show('home')};
+
+/* settings: key stays in this browser only */
+const getS=k=>{try{return localStorage.getItem('ss-'+k)||''}catch(e){return''}};
+const setS=(k,v)=>{try{localStorage.setItem('ss-'+k,v)}catch(e){}};
+let KEYV=getS('apikey'),MODEL=getS('model')||'gemini-3.6-flash',LANG=getS('lang')||'en-IN';
+$('apikey').value=KEYV;$('model').value=MODEL;$('lang').value=LANG;
+function hasKey(){return !!KEYV}
+function keyUI(){$('keyBox').querySelector('h2').textContent=KEYV?'AI connected (Gemini)':'Connect your free AI key'}
+keyUI();
+$('model').onchange=()=>{MODEL=$('model').value;setS('model',MODEL)};
+$('lang').onchange=()=>{LANG=$('lang').value;setS('lang',LANG)};
+$('keySave').onclick=async()=>{
+  KEYV=$('apikey').value.trim();MODEL=$('model').value;setS('apikey',KEYV);setS('model',MODEL);keyUI();
+  if(!KEYV){$('keyMsg').textContent='Paste your key first.';return}
+  $('keyMsg').textContent='Testing…';
+  try{await gem('Reply with the single word OK.',false,0);$('keyMsg').textContent='Working. Pick someone below and start a call.'}
+  catch(e){$('keyMsg').textContent=e.code==='rate_limited'?'Key works but hit the free-tier limit. Wait a minute.':'That did not work: '+(e.message||'check the key and model').slice(0,160)}
+};
+
+/* Gemini */
+async function gem(prompt,json,temp){
+  let r;
+  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEYV},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:temp},json?{responseMimeType:'application/json'}:{})})})}
+  catch(e){throw{code:'net',message:'No internet connection.'}}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status===429?'rate_limited':[400,401,403,404].includes(r.status)?'bad_key':'net',message:m}}
+  const d=await r.json(),t=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  if(!t)throw{code:'empty',message:'Empty reply'};return t;
+}
+sample=async(p,o={})=>({text:await gem(p,false,o.modelTier==='quick'?.9:.5)});
+sample.json=async p=>parseJSON(await gem(p,true,.4));
+
+/* speech recognition (Chrome, Edge, Safari incl. iPhone) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const cb={p:[],f:[],s:[]};let rec=null,stopRes=null,interim='';
+  dict={
+    start(){return new Promise((res,rej)=>{
+      rec=new SR();rec.lang=LANG;rec.continuous=true;rec.interimResults=true;interim='';
+      rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){cb.f.forEach(f=>f({text:x[0].transcript}))}else it+=x[0].transcript}interim=it;cb.p.forEach(f=>f({text:it}))};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
+      rec.onstart=()=>{cb.s.forEach(f=>f({state:'listening'}));res()};
+      rec.onend=()=>{if(interim.trim()){const t=interim;interim='';cb.f.forEach(f=>f({text:t}))}cb.s.forEach(f=>f({state:'idle'}));if(stopRes){stopRes();stopRes=null}};
+      try{rec.start()}catch(err){rej(err)}
+    })},
+    stop(){return new Promise(res=>{if(!rec)return res();stopRes=res;try{rec.stop()}catch(e){res()}setTimeout(()=>{if(stopRes){stopRes();stopRes=null}},1500)})},
+    onPartial(f){cb.p.push(f)},onFinal(f){cb.f.push(f)},onState(f){cb.s.push(f)}
+  };
+  dict.onPartial(({text})=>{if(!listening)return;if(text.trim()){heard=true;lastAct=Date.now()}const t=(buf+' '+text).trim();($('callView').classList.contains('hide')?$('dHeard'):$('mine')).textContent=t?'You: '+t:''});
+  dict.onFinal(({text})=>{if(!listening)return;buf+=' '+text;if(text.trim()){heard=true;lastAct=Date.now()}});
+  dict.onState(({state:s})=>{if(s==='idle'&&listening)finish()});
+}
+
+/* voices (built into every device) */
+const synth=window.speechSynthesis;
+if(synth){
+  const F=/samantha|karen|moira|tessa|veena|fiona|victoria|serena|female|zira|aria|jenny|sonia|neerja|natasha|libby|kate|susan|hazel|heera|allison|ava|nicky|lekha/i,
+        M=/daniel|alex|fred|rishi|oliver|arthur|\bmale\b|david|mark|guy|ryan|prabhat|ravi|aaron|tom|george|james|thomas|reed/i;
+  const pick=w=>{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
+    const g=w&&w.g==='m'?M:F,acc=((w&&w.acc)||'en-US').toLowerCase();
+    const sc=v=>(g.test(v.name)?4:0)+(v.lang.toLowerCase().replace('_','-')===acc?3:0)+(/natural|neural|premium|enhanced|online/i.test(v.name)?1:0);
+    return vs.slice().sort((a,b)=>sc(b)-sc(a))[0]};
+  tts={speak(text,o={}){return new Promise(res=>{
+      synth.cancel();const u=new SpeechSynthesisUtterance(text),v=pick(o.who),rt=o.rate||1;
+      if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rt;
+      let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};u.onend=fin;u.onerror=fin;
+      const tm=setTimeout(fin,2000+text.length*85/rt);setTimeout(()=>synth.speak(u),60)})},
+    stop(){synth.cancel()}};
+  synth.getVoices();
+  /* iPhone needs the first speech inside a tap */
+  const unlock=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}};
+  document.addEventListener('pointerdown',unlock,{once:true});
+}else{$('caps').checked=true}
+
+showToday();
+}
+</script>
+</body>
+</html>
